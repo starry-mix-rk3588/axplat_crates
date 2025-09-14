@@ -1,11 +1,14 @@
 use axplat::mem::{MemIf, PhysAddr, RawRange, VirtAddr, pa, va};
 
 use crate::config::devices::MMIO_RANGES;
-use crate::config::plat::{
-    BOOT_VIRT_OFFSET, LOWRAM_SIZE, PHYS_MEMORY_BASE, PHYS_MEMORY_SIZE, PHYS_VIRT_OFFSET,
-};
+use crate::config::plat::{PHYS_MEMORY_BASE, PHYS_MEMORY_SIZE, PHYS_VIRT_OFFSET};
 
 struct MemIfImpl;
+
+#[allow(dead_code)]
+pub const fn phys_to_virt(paddr: PhysAddr) -> VirtAddr {
+    va!(paddr.as_usize() + PHYS_VIRT_OFFSET)
+}
 
 #[impl_plat_interface]
 impl MemIf for MemIfImpl {
@@ -14,14 +17,7 @@ impl MemIf for MemIfImpl {
     /// All memory ranges except reserved ranges (including the kernel loaded
     /// range) are free for allocation.
     fn phys_ram_ranges() -> &'static [RawRange] {
-        if PHYS_MEMORY_SIZE <= LOWRAM_SIZE {
-            &[(0, PHYS_MEMORY_SIZE)]
-        } else {
-            &[
-                (0, LOWRAM_SIZE),
-                (PHYS_MEMORY_BASE, PHYS_MEMORY_SIZE - LOWRAM_SIZE),
-            ]
-        }
+        &[(PHYS_MEMORY_BASE, PHYS_MEMORY_SIZE)]
     }
 
     /// Returns all reserved physical memory ranges on the platform.
@@ -42,16 +38,11 @@ impl MemIf for MemIfImpl {
 
     /// Translates a physical address to a virtual address.
     fn phys_to_virt(paddr: PhysAddr) -> VirtAddr {
-        va!(paddr.as_usize() + PHYS_VIRT_OFFSET)
+        phys_to_virt(paddr)
     }
 
     /// Translates a virtual address to a physical address.
     fn virt_to_phys(vaddr: VirtAddr) -> PhysAddr {
-        let vaddr = vaddr.as_usize();
-        if vaddr & 0xffff_0000_0000_0000 == BOOT_VIRT_OFFSET {
-            pa!(vaddr - BOOT_VIRT_OFFSET)
-        } else {
-            pa!(vaddr - PHYS_VIRT_OFFSET)
-        }
+        pa!(vaddr.as_usize() - PHYS_VIRT_OFFSET)
     }
 }

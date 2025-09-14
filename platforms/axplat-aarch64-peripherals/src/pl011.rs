@@ -57,7 +57,7 @@ pub fn init_early(uart_base: VirtAddr) {
 }
 
 /// UART IRQ Handler
-pub fn irq_handler(irq: usize) {
+pub fn irq_handler() {
     let is_receive_interrupt = UART.lock().is_receive_interrupt();
     UART.lock().ack_interrupts();
     if is_receive_interrupt {

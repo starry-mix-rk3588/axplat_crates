@@ -67,8 +67,9 @@ unsafe extern "C" fn _start() -> ! {
 /// The earliest entry point for secondary CPUs.
 #[cfg(feature = "smp")]
 #[unsafe(naked)]
+#[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.boot")]
-pub(crate) unsafe extern "C" fn _start_secondary() -> ! {
+unsafe extern "C" fn _start_secondary() -> ! {
     // a0 = hartid
     // a1 = SP
     core::arch::naked_asm!("

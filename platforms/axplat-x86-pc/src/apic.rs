@@ -104,7 +104,7 @@ pub fn init_secondary() {
 
 #[cfg(feature = "irq")]
 mod irq_impl {
-    use axplat::irq::{HandlerTable, IpiTarget, IrqHandler, IrqIf};
+    use axplat::irq::{HandlerTable, IrqHandler, IrqIf};
 
     /// The maximum number of IRQs.
     const MAX_IRQ_COUNT: usize = 256;
@@ -129,6 +129,7 @@ mod irq_impl {
                 Self::set_enable(vector, true);
                 return true;
             }
+            warn!("register handler for IRQ {} failed", vector);
             false
         }
 
@@ -152,32 +153,6 @@ mod irq_impl {
                 warn!("Unhandled IRQ {vector}");
             }
             unsafe { super::local_apic().end_of_interrupt() };
-        }
-
-        /// Sends an inter-processor interrupt (IPI) to the specified target CPU or all CPUs.
-        fn send_ipi(irq_num: usize, target: IpiTarget) {
-            match target {
-                IpiTarget::Current { cpu_id } => {
-                    unsafe {
-                        super::local_apic().send_ipi_self(cpu_id as _);
-                    };
-                }
-                IpiTarget::Other { cpu_id } => {
-                    unsafe {
-                        super::local_apic().send_ipi(irq_num as _, cpu_id as _);
-                    };
-                }
-                IpiTarget::AllExceptCurrent {
-                    cpu_id: _,
-                    cpu_num: _,
-                } => {
-                    use x2apic::lapic::IpiAllShorthand;
-                    unsafe {
-                        super::local_apic()
-                            .send_ipi_all(irq_num as _, IpiAllShorthand::AllExcludingSelf);
-                    };
-                }
-            }
         }
     }
 }

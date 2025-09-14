@@ -15,25 +15,21 @@ cpu-num = 1                           # uint
 phys-memory-base = 0x8000_0000        # uint
 # Size of the whole physical memory. (128M)
 phys-memory-size = 0x800_0000         # uint
-# Size of the low RAM area. (256M)
-lowram-size = 0x1000_0000             # uint
+# Base physical address of the kernel image.
+kernel-base-paddr = 0x8000_0000       # uint
 
-# Linear mapping offset for booting region.
-boot-virt-offset = "0x9000_0000_0000_0000"      # uint
-# Linear mapping offset for physical region.
-phys-virt-offset = "0xffff_8000_0000_0000"      # uint
+# Base virtual address of the kernel image.
+kernel-base-vaddr = "0xffff_0000_8000_0000"     # uint
+# Linear mapping offset, for quick conversions between physical and virtual
+# addresses.
+phys-virt-offset = "0xffff_0000_0000_0000"      # uint
 # Offset of bus address and phys address. some boards, the bus address is
 # different from the physical address.
 phys-bus-offset = 0                             # uint
-
-# Base physical address of the kernel image.
-kernel-base-paddr = 0x8000_0000                 # uint
-# Base virtual address of the kernel image.
-kernel-base-vaddr = "0xffff_8000_8000_0000"     # uint
 # Kernel address space base.
-kernel-aspace-base = "0xffff_8000_0000_0000"    # uint
+kernel-aspace-base = "0xffff_0000_0000_0000"    # uint
 # Kernel address space size.
-kernel-aspace-size = "0x0000_7fff_ffff_f000"    # uint
+kernel-aspace-size = "0x0000_ffff_ffff_f000"    # uint
 # Stack size on bootstrapping. (256K)
 boot-stack-size = 0x40000                       # uint
 
@@ -43,7 +39,6 @@ boot-stack-size = 0x40000                       # uint
 [devices]
 # MMIO ranges with format (`base_paddr`, `size`).
 mmio-ranges = [
-    [0x1000_0000, 0x0000_0400],         # PIC
     [0x100D_0000, 0x0000_1000],         # RTC
     [0x100E_0000, 0x0000_1000],         # GED
     [0x1FE0_0000, 0x0000_1000],         # UART
@@ -81,7 +76,6 @@ ged-paddr  = 0x100E001C                 # uint
 #     compatible = "ns16550a";
 # };
 uart-paddr = 0x1FE001E0                 # uint
-uart-interrupt = 2
 
 # Timer interrupt frequency in Hz.
 timer-frequency = 100_000_000           # uint
@@ -90,6 +84,3 @@ timer-irq = 11                          # uint
 
 # RTC (ls7a) Address
 rtc-paddr = 0x100d_0100                 # uint
-
-platic-interrupt = 3
-platic-paddr = 0x10000000

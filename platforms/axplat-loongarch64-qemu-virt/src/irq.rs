@@ -1,23 +1,13 @@
-use axplat::irq::{HandlerTable, IpiTarget, IrqHandler, IrqIf};
+use axplat::irq::{HandlerTable, IrqHandler, IrqIf};
 use loongArch64::register::{
     ecfg::{self, LineBasedInterrupt},
     ticlr,
 };
 
-use crate::config::devices::{PLATIC_INTERRUPT, TIMER_IRQ};
-
-mod eiointc;
-mod platic;
-
 /// The maximum number of IRQs.
-pub const MAX_IRQ_COUNT: usize = 0x20;
+pub const MAX_IRQ_COUNT: usize = 12;
 
 static IRQ_HANDLER_TABLE: HandlerTable<MAX_IRQ_COUNT> = HandlerTable::new();
-
-pub(crate) fn init() {
-    eiointc::init();
-    platic::init();
-}
 
 struct IrqIfImpl;
 
@@ -25,21 +15,13 @@ struct IrqIfImpl;
 impl IrqIf for IrqIfImpl {
     /// Enables or disables the given IRQ.
     fn set_enable(irq_num: usize, enabled: bool) {
-        if irq_num == TIMER_IRQ {
+        if irq_num == crate::config::devices::TIMER_IRQ {
             let old_value = ecfg::read().lie();
             let new_value = match enabled {
                 true => old_value | LineBasedInterrupt::TIMER,
                 false => old_value & !LineBasedInterrupt::TIMER,
             };
             ecfg::set_lie(new_value);
-        } else {
-            if enabled {
-                eiointc::enable_irq(irq_num);
-                platic::enable_irq(irq_num);
-            } else {
-                eiointc::disable_irq(irq_num);
-                platic::disable_irq(irq_num);
-            }
         }
     }
 
@@ -49,6 +31,7 @@ impl IrqIf for IrqIfImpl {
             Self::set_enable(irq_num, true);
             return true;
         }
+        warn!("register handler for IRQ {} failed", irq_num);
         false
     }
 
@@ -69,21 +52,10 @@ impl IrqIf for IrqIfImpl {
     fn handle(irq: usize) {
         if irq == crate::config::devices::TIMER_IRQ {
             ticlr::clear_timer_interrupt();
-        } else if irq == PLATIC_INTERRUPT {
-            if let Some(irq) = eiointc::claim_irq() {
-                IRQ_HANDLER_TABLE.handle(irq);
-                eiointc::complete_irq(irq);
-            }
-            return;
         }
         trace!("IRQ {}", irq);
         if !IRQ_HANDLER_TABLE.handle(irq) {
             warn!("Unhandled IRQ {}", irq);
         }
-    }
-
-    /// Sends an inter-processor interrupt (IPI) to the specified target CPU or all CPUs.
-    fn send_ipi(_irq_num: usize, _target: IpiTarget) {
-        todo!()
     }
 }

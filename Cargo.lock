@@ -146,12 +146,28 @@ dependencies = [
 
 [[package]]
 name = "axplat"
-version = "0.2.0"
+version = "0.1.0"
 dependencies = [
  "axplat-macros",
  "bitflags 2.9.2",
  "const-str",
  "crate_interface",
+ "handler_table",
+ "kspin",
+ "memory_addr",
+]
+
+[[package]]
+name = "axplat"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f4de04c54b63bf2ca1ff202733d2516da49d7779649cdb2f9c4ecf22909e6810"
+dependencies = [
+ "axplat-macros",
+ "bitflags 2.9.2",
+ "const-str",
+ "crate_interface",
+ "handler_table",
  "kspin",
  "memory_addr",
 ]
@@ -162,7 +178,7 @@ version = "0.2.0"
 dependencies = [
  "axconfig-macros",
  "axcpu",
- "axplat",
+ "axplat 0.2.0",
  "axplat-aarch64-peripherals",
  "dw_apb_uart",
  "kspin",
@@ -179,7 +195,7 @@ dependencies = [
  "arm_pl011",
  "arm_pl031",
  "axcpu",
- "axplat",
+ "axplat 0.2.0",
  "int_ratio",
  "kspin",
  "lazyinit",
@@ -194,7 +210,7 @@ version = "0.2.0"
 dependencies = [
  "axconfig-macros",
  "axcpu",
- "axplat",
+ "axplat 0.2.0",
  "axplat-aarch64-peripherals",
  "log",
  "page_table_entry",
@@ -206,7 +222,7 @@ version = "0.2.0"
 dependencies = [
  "axconfig-macros",
  "axcpu",
- "axplat",
+ "axplat 0.2.0",
  "axplat-aarch64-peripherals",
  "log",
  "page_table_entry",
@@ -219,7 +235,7 @@ dependencies = [
  "aarch64-cpu",
  "axconfig-macros",
  "axcpu",
- "axplat",
+ "axplat 0.2.0",
  "axplat-aarch64-peripherals",
  "log",
  "page_table_entry",
@@ -231,7 +247,7 @@ version = "0.2.0"
 dependencies = [
  "axconfig-macros",
  "axcpu",
- "axplat",
+ "axplat 0.2.0",
  "chrono",
  "kspin",
  "lazyinit",
@@ -257,7 +273,7 @@ version = "0.2.0"
 dependencies = [
  "axconfig-macros",
  "axcpu",
- "axplat",
+ "axplat 0.2.0",
  "kspin",
  "lazyinit",
  "log",
@@ -274,7 +290,7 @@ version = "0.2.0"
 dependencies = [
  "axconfig-macros",
  "axcpu",
- "axplat",
+ "axplat 0.2.0",
  "bitflags 2.9.2",
  "heapless",
  "int_ratio",
@@ -539,6 +555,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "handler_table"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "702cb690200d6303c1e1992bc648f3f3bf9c1d6a27fcf50551c513d61f339c99"
+
+[[package]]
 name = "hash32"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -574,7 +596,7 @@ name = "hello-kernel"
 version = "0.1.0"
 dependencies = [
  "axcpu",
- "axplat",
+ "axplat 0.2.0",
  "axplat-aarch64-qemu-virt",
  "axplat-loongarch64-qemu-virt",
  "axplat-riscv64-qemu-virt",
@@ -711,7 +733,7 @@ version = "0.1.0"
 dependencies = [
  "axconfig-macros",
  "axcpu",
- "axplat",
+ "axplat 0.2.0",
  "axplat-aarch64-qemu-virt",
  "axplat-loongarch64-qemu-virt",
  "axplat-riscv64-qemu-virt",
@@ -1123,7 +1145,7 @@ version = "0.1.0"
 dependencies = [
  "axconfig-macros",
  "axcpu",
- "axplat",
+ "axplat 0.2.0",
  "axplat-aarch64-qemu-virt",
  "axplat-loongarch64-qemu-virt",
  "axplat-riscv64-qemu-virt",

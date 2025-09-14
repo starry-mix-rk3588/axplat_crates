@@ -1,18 +1,21 @@
-use axplat::mem::{PhysAddr, phys_to_virt, virt_to_phys};
+use axplat::mem::PhysAddr;
 use loongArch64::ipi::{csr_mail_send, send_ipi_single};
 
-use crate::config::plat::BOOT_VIRT_OFFSET;
+use crate::mem::phys_to_virt;
 
 const ACTION_BOOT_CPU: u32 = 1;
 
+pub static mut SMP_BOOT_STACK_TOP: usize = 0;
+
 /// Starts the given secondary CPU with its boot stack.
 pub fn start_secondary_cpu(cpu_id: usize, stack_top: PhysAddr) {
-    let entry =
-        virt_to_phys((crate::boot::_start_secondary as usize).into()).as_usize() | BOOT_VIRT_OFFSET;
-    csr_mail_send(entry as _, cpu_id, 0);
-
-    let stack_top = stack_top.as_usize() | BOOT_VIRT_OFFSET;
-    csr_mail_send(stack_top as _, cpu_id, 1);
-
+    unsafe extern "C" {
+        fn _start_secondary();
+    }
+    let stack_top_virt_addr = phys_to_virt(stack_top).as_usize();
+    unsafe {
+        SMP_BOOT_STACK_TOP = stack_top_virt_addr;
+    }
+    csr_mail_send(_start_secondary as usize as _, cpu_id, 0);
     send_ipi_single(cpu_id, ACTION_BOOT_CPU);
 }

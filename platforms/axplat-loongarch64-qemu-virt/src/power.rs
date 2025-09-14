@@ -1,7 +1,5 @@
-use axplat::mem::{pa, phys_to_virt};
+use axplat::mem::pa;
 use axplat::power::PowerIf;
-
-use crate::config::devices::GED_PADDR;
 
 struct PowerImpl;
 
@@ -19,10 +17,11 @@ impl PowerIf for PowerImpl {
 
     /// Shutdown the whole system.
     fn system_off() -> ! {
-        let halt_addr = phys_to_virt(pa!(GED_PADDR)).as_mut_ptr();
+        const HALT_ADDR: *mut u8 =
+            crate::mem::phys_to_virt(pa!(crate::config::devices::GED_PADDR)).as_mut_ptr();
 
         info!("Shutting down...");
-        unsafe { halt_addr.write_volatile(0x34) };
+        unsafe { HALT_ADDR.write_volatile(0x34) };
         axcpu::asm::halt();
         warn!("It should shutdown!");
         loop {
